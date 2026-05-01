@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.about-section {
+    padding: 80px 0;
+}
+.about-text {
+    padding-right: 40px;
+}
+.about-text h2 {
+    color: var(--primary-blue);
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+.about-text p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #555;
+    margin-bottom: 20px;
+}
+.highlight-box {
+    background-color: white;
+    border-left: 5px solid var(--accent-red);
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-top: 30px;
+}
+.highlight-box h4 {
+    color: var(--primary-blue);
+    font-weight: 600;
+}
+.about-image {
+    width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease;
+}
+.about-image:hover {
+    transform: translateY(-10px);
+}
+{% endblock %}
+
+{% block content %}
+<div class="container about-section">
+    <div class="row align-items-center">
+        <!-- Left Side: Content -->
+        <div class="col-md-6 about-text">
+            <h2>About Healthcare Automation</h2>
+            <p>
+                Welcome to the Emergency Alert System for Healthcare Automation. Our mission is to provide rapid, reliable, and life-saving emergency response services at the touch of a button. In critical moments, every second counts, and our platform is designed to connect you instantly with the nearest medical facilities, first responders, and emergency contacts.
+            </p>
+            <p>
+                We pride ourselves on delivering both <strong>quality and quantity</strong> in our services. By leveraging cutting-edge geolocation technology and automated dispatch systems, we ensure that help is always within reach, no matter where you are.
+            </p>
+            
+            <div class="highlight-box">
+                <h4><i class="fas fa-award text-warning me-2"></i> 15+ Years of Experience</h4>
+                <p class="mb-0">
+                    With over a decade and a half of dedicated experience in healthcare and emergency automation, our team has built a trusted, secure, and highly efficient system that has saved countless lives. Our extensive network and robust infrastructure guarantee the highest standard of emergency care.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Right Side: Image -->
+        <div class="col-md-6 mt-5 mt-md-0">
+            <img src="{{ url_for('static', filename='images/about_img.png') }}" alt="Healthcare Team" class="about-image">
+        </div>
+    </div>
+</div>
+{% endblock %}

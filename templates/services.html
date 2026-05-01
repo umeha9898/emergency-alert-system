@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.services-section {
+    padding: 60px 0;
+}
+.section-title {
+    color: var(--primary-blue);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 50px;
+    text-transform: uppercase;
+}
+.service-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+    background-color: white;
+}
+.service-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+.service-img {
+    height: 250px;
+    object-fit: cover;
+    width: 100%;
+}
+.service-card-body {
+    padding: 20px;
+    text-align: center;
+}
+.service-card-title {
+    color: var(--primary-blue);
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.service-card-text {
+    color: #666;
+    font-size: 0.95rem;
+}
+.service-icon {
+    font-size: 2.5rem;
+    color: var(--accent-red);
+    margin-bottom: 15px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="container services-section">
+    <h2 class="section-title">Emergency Response Services</h2>
+    
+    <div class="row">
+        <!-- Service 1 -->
+        <div class="col-md-4">
+            <div class="service-card">
+                <img src="{{ url_for('static', filename='images/incident_1.png') }}" class="service-img" alt="Medical Emergency">
+                <div class="service-card-body">
+                    <i class="fas fa-ambulance service-icon"></i>
+                    <h5 class="service-card-title">Medical & Ambulance</h5>
+                    <p class="service-card-text">Rapid dispatch of medical professionals and ambulance services for critical health emergencies.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Service 2 -->
+        <div class="col-md-4">
+            <div class="service-card">
+                <img src="{{ url_for('static', filename='images/incident_2.png') }}" class="service-img" alt="Fire Emergency">
+                <div class="service-card-body">
+                    <i class="fas fa-fire-extinguisher service-icon"></i>
+                    <h5 class="service-card-title">Fire Response</h5>
+                    <p class="service-card-text">Immediate notification and coordination with the nearest fire departments during fire hazards.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Service 3 (Using FontAwesome for fallback since we only generated 2 incident images) -->
+        <div class="col-md-4">
+            <div class="service-card">
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                    <i class="fas fa-shield-alt text-secondary" style="font-size: 5rem;"></i>
+                </div>
+                <div class="service-card-body">
+                    <i class="fas fa-user-shield service-icon"></i>
+                    <h5 class="service-card-title">Police & Security</h5>
+                    <p class="service-card-text">Instant alerts to local law enforcement for accidents, security threats, and critical incidents.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

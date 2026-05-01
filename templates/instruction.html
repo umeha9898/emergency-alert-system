@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.instruction-section {
+    padding: 60px 0;
+}
+.instruction-card {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--primary-blue);
+}
+.step-number {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background-color: var(--primary-blue);
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 40px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-right: 15px;
+}
+.instruction-title {
+    color: var(--primary-blue);
+    font-weight: 700;
+    margin-bottom: 40px;
+    text-align: center;
+}
+{% endblock %}
+
+{% block content %}
+<div class="container instruction-section">
+    <h2 class="instruction-title">How to Use the Emergency Alert System</h2>
+    
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="instruction-card">
+                <h4 class="d-flex align-items-center mb-3">
+                    <span class="step-number">1</span> Enable Location Services
+                </h4>
+                <p class="text-muted ms-5">
+                    For the SOS feature to work effectively, your device must have Location Services (GPS) enabled. When prompted by your browser, ensure you click <strong>Allow</strong> so we can pinpoint your exact location for first responders.
+                </p>
+            </div>
+            
+            <div class="instruction-card">
+                <h4 class="d-flex align-items-center mb-3">
+                    <span class="step-number">2</span> Press the SOS Button
+                </h4>
+                <p class="text-muted ms-5">
+                    On the Home Page or Alert Dashboard, click the large red <strong>SOS</strong> button. This immediately captures your latitude and longitude.
+                </p>
+            </div>
+            
+            <div class="instruction-card">
+                <h4 class="d-flex align-items-center mb-3">
+                    <span class="step-number">3</span> Wait for Confirmation
+                </h4>
+                <p class="text-muted ms-5">
+                    The system will automatically send your location to our secure database and dispatch an email alert (using Gmail App Password configuration) to emergency contacts containing a Google Maps link of your exact position. Wait for the success popup.
+                </p>
+            </div>
+            
+            <div class="instruction-card" style="border-left-color: var(--accent-red);">
+                <h4 class="d-flex align-items-center mb-3">
+                    <span class="step-number" style="background-color: var(--accent-red);">!</span> Important Warning
+                </h4>
+                <p class="text-muted ms-5">
+                    This system is for <strong>real emergencies only</strong>. False alerts can delay response times for people who are in actual life-threatening situations. Please use this tool responsibly.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Emergency Alert System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #1e272e;
+            color: #d2dae2;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-admin {
+            background-color: #ff3f34;
+        }
+        .dashboard-container {
+            padding: 30px;
+        }
+        .stat-card {
+            background-color: #485460;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .stat-card h2 {
+            font-size: 3rem;
+            margin: 0;
+            color: #fff;
+        }
+        .table-dark-custom {
+            background-color: #2c3e50;
+            color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .table-dark-custom th {
+            background-color: #34495e;
+            border-bottom: 2px solid #e74c3c;
+        }
+        .table-dark-custom td, .table-dark-custom th {
+            padding: 15px;
+            vertical-align: middle;
+        }
+        .badge-new {
+            animation: flash 1s infinite alternate;
+        }
+        @keyframes flash {
+            from { background-color: #ff3f34; }
+            to { background-color: #c0392b; }
+        }
+        .alert-row-new {
+            background-color: rgba(255, 63, 52, 0.2) !important;
+            animation: highlight 2s ease-out;
+        }
+        @keyframes highlight {
+            from { background-color: rgba(255, 63, 52, 0.8); }
+            to { background-color: transparent; }
+        }
+        /* Notification Popup */
+        #notificationToast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-admin">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#"><i class="fas fa-shield-alt me-2"></i> EAS Command Center</a>
+        <div class="d-flex">
+            <span class="navbar-text me-4 text-white fw-bold"><i class="fas fa-circle text-success" style="font-size: 0.6rem; vertical-align: middle;"></i> Live Monitoring Active</span>
+            <a href="/admin/logout" class="btn btn-dark btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Notification Toast -->
+<div id="notificationToast" class="alert alert-danger shadow-lg border-0">
+    <h5 class="alert-heading fw-bold"><i class="fas fa-exclamation-triangle"></i> NEW EMERGENCY ALERT!</h5>
+    <p class="mb-0" id="notificationBody">An alert has just been triggered.</p>
+</div>
+
+<div class="container-fluid dashboard-container">
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="text-uppercase small text-muted fw-bold">Active Alerts</div>
+                <h2 id="activeAlertsCount">0</h2>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="stat-card text-start d-flex align-items-center justify-content-between">
+                <div>
+                    <h4 class="text-white mb-1">System Status</h4>
+                    <p class="text-muted mb-0">Polling for new emergencies every 5 seconds...</p>
+                </div>
+                <i class="fas fa-satellite-dish text-success" style="font-size: 3rem; animation: pulse 2s infinite;"></i>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs border-bottom-0 mb-3" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold text-white" id="alerts-tab" data-bs-toggle="tab" data-bs-target="#alerts" type="button" role="tab" style="background-color: transparent; border: 1px solid #e74c3c; border-bottom: none;">🚨 Dispatch Log</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold text-muted" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" style="background-color: transparent; border: 1px solid transparent;">👥 Registered Users</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold text-muted" id="contacts-tab" data-bs-toggle="tab" data-bs-target="#contacts" type="button" role="tab" style="background-color: transparent; border: 1px solid transparent;">✉️ Contact Messages</button>
+        </li>
+    </ul>
+    
+    <div class="tab-content" id="adminTabsContent">
+        <!-- ALERTS TAB -->
+        <div class="tab-pane fade show active" id="alerts" role="tabpanel">
+            <div class="card bg-transparent border-0">
+                <div class="card-header bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
+                    <h4 class="text-white mb-0"><i class="fas fa-list text-danger"></i> Recent Emergency Dispatch Log</h4>
+                    <button class="btn btn-outline-light btn-sm" onclick="fetchAlerts()"><i class="fas fa-sync-alt"></i> Refresh Now</button>
+                </div>
+                <div class="card-body px-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Type</th>
+                                    <th>Area/Location</th>
+                                    <th>Details</th>
+                                    <th>Map Link</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertsTableBody">
+                                <tr><td colspan="6" class="text-center text-muted">Loading alerts...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- USERS TAB -->
+        <div class="tab-pane fade" id="users" role="tabpanel">
+            <div class="card bg-transparent border-0">
+                <div class="card-header bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
+                    <h4 class="text-white mb-0"><i class="fas fa-users text-primary"></i> Registered Users Database</h4>
+                    <button class="btn btn-outline-light btn-sm" onclick="fetchUsers()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+                <div class="card-body px-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User ID (MongoDB)</th>
+                                    <th>Name</th>
+                                    <th>Email Address</th>
+                                    <th>Registration Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="4" class="text-center text-muted">Loading users...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACTS TAB -->
+        <div class="tab-pane fade" id="contacts" role="tabpanel">
+            <div class="card bg-transparent border-0">
+                <div class="card-header bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
+                    <h4 class="text-white mb-0"><i class="fas fa-envelope text-warning"></i> Contact Form Submissions</h4>
+                    <button class="btn btn-outline-light btn-sm" onclick="fetchContacts()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+                <div class="card-body px-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Message ID</th>
+                                    <th>Time</th>
+                                    <th>Name</th>
+                                    <th>Email / Phone</th>
+                                    <th>Message</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contactsTableBody">
+                                <tr><td colspan="5" class="text-center text-muted">Loading messages...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let lastAlertCount = 0;
+    
+    function playNotificationSound() {
+        // Optional: Can add sound if user wants, currently relying on visual toast
+    }
+
+    function showNotification(incidentType, area) {
+        const toast = document.getElementById('notificationToast');
+        document.getElementById('notificationBody').innerText = `Type: ${incidentType} | Area: ${area || 'GPS Location'}`;
+        toast.style.display = 'block';
+        
+        // Hide after 5 seconds
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 5000);
+    }
+    
+    function sendETAEmail(email, btnElement) {
+        btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        btnElement.disabled = true;
+        
+        fetch('/admin/send_eta_email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'success') {
+                btnElement.innerHTML = '<i class="fas fa-check"></i> ETA Sent';
+                btnElement.classList.replace('btn-outline-warning', 'btn-success');
+            } else {
+                alert("Error: " + data.message);
+                btnElement.innerHTML = '<i class="fas fa-paper-plane"></i> Send ETA';
+                btnElement.disabled = false;
+            }
+        })
+        .catch(err => {
+            alert("Connection error.");
+            btnElement.innerHTML = '<i class="fas fa-paper-plane"></i> Send ETA';
+            btnElement.disabled = false;
+        });
+    }
+
+    function fetchAlerts() {
+        fetch('/admin/api/alerts')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('alertsTableBody');
+                
+                // Check if there are new alerts
+                if (data.length > lastAlertCount && lastAlertCount > 0) {
+                    const latestAlert = data[0]; // Assuming data is sorted newest first
+                    showNotification(latestAlert.type, latestAlert.area);
+                }
+                
+                document.getElementById('activeAlertsCount').innerText = data.length;
+                lastAlertCount = data.length;
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No active alerts.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = ''; // Clear existing rows
+                
+                data.forEach((alert, index) => {
+                    const row = document.createElement('tr');
+                    // Add highlight animation to the newest row if it just came in
+                    if (index === 0 && data.length > lastAlertCount && lastAlertCount > 0) {
+                        row.className = 'alert-row-new';
+                    }
+                    
+                    const date = new Date(alert.timestamp).toLocaleString();
+                    const mapLink = `https://www.google.com/maps?q=${alert.lat},${alert.lng}`;
+                    
+                    let badgeClass = 'bg-danger';
+                    if (alert.type === 'Quick SOS') badgeClass = 'bg-warning text-dark badge-new';
+                    
+                    let actionHtml = `<span class="text-success fw-bold"><i class="fas fa-check-circle"></i> Active</span>`;
+                    if (alert.user_email && alert.user_email !== 'unknown') {
+                        actionHtml += `<br><button class="btn btn-sm btn-outline-warning mt-2" onclick="sendETAEmail('${alert.user_email}', this)"><i class="fas fa-paper-plane"></i> Send ETA (5 min)</button>`;
+                    } else {
+                        actionHtml += `<br><small class="text-muted">No email recorded</small>`;
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${date}</td>
+                        <td><span class="badge ${badgeClass}">${alert.type}</span></td>
+                        <td>${alert.area}</td>
+                        <td><small>${alert.description}</small></td>
+                        <td><a href="${mapLink}" target="_blank" class="btn btn-sm btn-outline-info"><i class="fas fa-map-marker-alt"></i> View Map</a></td>
+                        <td>${actionHtml}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => console.error('Error fetching alerts:', error));
+    }
+
+    // Fetch alerts initially and then every 5 seconds
+    fetchAlerts();
+    setInterval(fetchAlerts, 5000);
+    
+    function fetchUsers() {
+        fetch('/admin/api/users')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('usersTableBody');
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No registered users found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = '';
+                data.forEach(user => {
+                    const date = user.created_at ? new Date(user.created_at).toLocaleString() : 'N/A';
+                    tbody.innerHTML += `<tr>
+                        <td><code class="text-info">${user.id}</code></td>
+                        <td class="fw-bold">${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>${date}</td>
+                    </tr>`;
+                });
+            });
+    }
+
+    function fetchContacts() {
+        fetch('/admin/api/contacts')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('contactsTableBody');
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No contact messages found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = '';
+                data.forEach(contact => {
+                    const date = contact.timestamp ? new Date(contact.timestamp).toLocaleString() : 'N/A';
+                    tbody.innerHTML += `<tr>
+                        <td><code class="text-info">${contact.id}</code></td>
+                        <td>${date}</td>
+                        <td class="fw-bold">${contact.name}</td>
+                        <td>${contact.email}<br><small>${contact.phone}</small></td>
+                        <td>${contact.message}</td>
+                    </tr>`;
+                });
+            });
+    }
+
+    // Call them once
+    fetchUsers();
+    fetchContacts();
+    
+    // Tab styling toggle logic
+    document.addEventListener('DOMContentLoaded', () => {
+        const tabs = document.querySelectorAll('.nav-link');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                tabs.forEach(t => {
+                    t.classList.remove('text-white');
+                    t.classList.add('text-muted');
+                    t.style.border = '1px solid transparent';
+                });
+                e.target.classList.remove('text-muted');
+                e.target.classList.add('text-white');
+                e.target.style.border = '1px solid #e74c3c';
+                e.target.style.borderBottom = 'none';
+            });
+        });
+    });
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.contact-section {
+    padding: 60px 0;
+}
+.contact-form {
+    background-color: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+.contact-info {
+    padding: 40px;
+    background-color: var(--primary-blue);
+    color: white;
+    border-radius: 15px;
+    height: 100%;
+}
+.contact-info h3 {
+    margin-bottom: 30px;
+}
+.info-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.info-item i {
+    font-size: 1.5rem;
+    color: var(--accent-red);
+    margin-right: 15px;
+    width: 30px;
+    text-align: center;
+}
+.form-control:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 51, 102, 0.25);
+}
+{% endblock %}
+
+{% block content %}
+<div class="container contact-section">
+    <div class="row">
+        <div class="col-md-7 mb-4 mb-md-0">
+            <div class="contact-form">
+                <h2 class="mb-4" style="color: var(--primary-blue);">Get in Touch</h2>
+                <form action="/contact" method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message</label>
+                        <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" style="background-color: var(--primary-blue); border: none; padding: 12px;">Send Message</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="col-md-5">
+            <div class="contact-info">
+                <h3>Contact Information</h3>
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <strong>Address:</strong><br>
+                        123 Healthcare Blvd, Medical District
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <strong>Emergency Helpline:</strong><br>
+                        +1 (800) 911-HELP
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <strong>Email:</strong><br>
+                        support@healthcareauto.com
+                    </div>
+                </div>
+                <div class="info-item mt-4">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>Hours of Operation:</strong><br>
+                        24/7 / 365 Days a Year
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.hero-section {
+    background-image: linear-gradient(rgba(0, 51, 102, 0.7), rgba(0, 0, 0, 0.8)), url("{{ url_for('static', filename='images/hero_bg.png') }}");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    height: calc(100vh - 76px); /* subtract navbar height */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.main-heading {
+    font-size: 3.5rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+.sub-heading {
+    font-size: 2rem;
+    font-weight: 300;
+    margin-bottom: 40px;
+    text-align: center;
+    animation: fadeInOut 3s infinite alternate;
+}
+
+@keyframes fadeInOut {
+    0% { opacity: 0.5; text-shadow: 0 0 10px rgba(255, 255, 255, 0.2); }
+    100% { opacity: 1; text-shadow: 0 0 20px rgba(211, 47, 47, 0.8); }
+}
+
+.hero-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 5%;
+}
+
+.left-panel {
+    flex: 1;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.center-panel {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.right-panel {
+    flex: 1;
+}
+
+.center-logo {
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+    animation: float 6s ease-in-out infinite;
+    background-color: white;
+    padding: 10px;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Extra SOS button styling for home page */
+.home-sos-btn {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    cursor: pointer;
+}
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container-fluid">
+        <h1 class="main-heading">Healthcare Automation</h1>
+        <h2 class="sub-heading text-danger">Emergency Alert System</h2>
+        
+        <div class="hero-content mt-5">
+            <div class="left-panel">
+                <button id="homeSosBtn" class="btn-sos home-sos-btn" onclick="triggerSOS()">
+                    <i class="fas fa-exclamation-triangle mb-2"></i>
+                    SOS
+                </button>
+            </div>
+            <div class="center-panel">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Emergency Logo" class="center-logo">
+            </div>
+            <div class="right-panel">
+                <!-- Empty for balance -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function triggerSOS() {
+        const btn = document.getElementById('homeSosBtn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        btn.disabled = true;
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    fetch('/alert', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ lat: lat, lng: lng })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.status === 'success' || data.status === 'warning') {
+                            alert("Emergency Alert Sent Successfully!\nLocation: " + lat + ", " + lng);
+                            window.location.href = '/alert'; // redirect to alert page/dashboard
+                        } else {
+                            alert("Error sending alert: " + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert("An error occurred while sending the alert.");
+                    })
+                    .finally(() => {
+                        btn.innerHTML = '<i class="fas fa-exclamation-triangle mb-2"></i> SOS';
+                        btn.disabled = false;
+                    });
+                },
+                function(error) {
+                    alert("Error getting location. Please enable location services.");
+                    btn.innerHTML = '<i class="fas fa-exclamation-triangle mb-2"></i> SOS';
+                    btn.disabled = false;
+                }
+            );
+        } else {
+            alert("Geolocation is not supported by this browser.");
+            btn.innerHTML = '<i class="fas fa-exclamation-triangle mb-2"></i> SOS';
+            btn.disabled = false;
+        }
+    }
+</script>
+{% endblock %}

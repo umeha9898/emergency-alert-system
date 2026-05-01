@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.auth-section {
+    padding: 60px 0;
+}
+.auth-card {
+    background-color: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    height: 100%;
+}
+.auth-card h3 {
+    color: var(--primary-blue);
+    font-weight: 700;
+    margin-bottom: 30px;
+    text-align: center;
+}
+.form-control:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 51, 102, 0.25);
+}
+.btn-primary-custom {
+    background-color: var(--primary-blue);
+    border: none;
+    padding: 12px;
+    transition: all 0.3s ease;
+}
+.btn-primary-custom:hover {
+    background-color: #002244;
+}
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #aaa;
+    margin: 20px 0;
+}
+.divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #ddd;
+}
+.divider:not(:empty)::before {
+    margin-right: .25em;
+}
+.divider:not(:empty)::after {
+    margin-left: .25em;
+}
+@media (max-width: 768px) {
+    .auth-card {
+        margin-bottom: 30px;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="container auth-section">
+    <div class="row">
+        <!-- Login Form -->
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="auth-card">
+                <h3><i class="fas fa-sign-in-alt me-2"></i>Login</h3>
+                <form action="/login" method="POST">
+                    <div class="mb-3">
+                        <label for="loginEmail" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="loginEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="loginPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100 text-white fw-bold">Login</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Sign Up Form -->
+        <div class="col-md-6">
+            <div class="auth-card">
+                <h3><i class="fas fa-user-plus me-2"></i>Sign Up</h3>
+                <form action="/signup" method="POST">
+                    <div class="mb-3">
+                        <label for="signupName" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="signupName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="signupEmail" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="signupEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="signupPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="signupPassword" name="password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100 text-white fw-bold" style="background-color: var(--accent-red);">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

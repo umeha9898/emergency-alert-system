@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+<style>
+.dashboard-container {
+    padding: 40px 0;
+}
+.control-panel {
+    background-color: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    height: 100%;
+}
+#map {
+    height: 600px;
+    width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+.nav-pills .nav-link.active {
+    background-color: var(--primary-blue);
+}
+.nav-pills .nav-link {
+    color: var(--primary-blue);
+    font-weight: bold;
+}
+.big-sos {
+    width: 200px;
+    height: 200px;
+    font-size: 2.5rem;
+    margin: 30px auto;
+}
+.status-log {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    font-family: monospace;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 20px;
+    border: 1px solid #ddd;
+}
+.log-entry {
+    margin-bottom: 5px;
+    border-bottom: 1px dashed #ccc;
+    padding-bottom: 5px;
+}
+.log-time {
+    color: #666;
+    font-size: 0.85rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container px-5">
+    <div class="row">
+        <!-- Left Panel: Controls -->
+        <div class="col-lg-5 mb-4 mb-lg-0">
+            <div class="control-panel">
+                <h3 class="mb-4" style="color: var(--primary-blue);"><i class="fas fa-broadcast-tower text-danger"></i> Dispatch Terminal</h3>
+                
+                <ul class="nav nav-pills nav-fill mb-4" id="alertTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="quick-sos-tab" data-bs-toggle="pill" data-bs-target="#quick-sos" type="button" role="tab">Quick SOS</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="detailed-report-tab" data-bs-toggle="pill" data-bs-target="#detailed-report" type="button" role="tab">Detailed Report</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="alertTabContent">
+                    <!-- Quick SOS Tab -->
+                    <div class="tab-pane fade show active text-center" id="quick-sos" role="tabpanel">
+                        <p class="text-muted">Press the button below to instantly broadcast your GPS location and dispatch the nearest emergency unit.</p>
+                        <button id="mainSosBtn" class="btn-sos big-sos" onclick="triggerEmergency(false)">
+                            <i class="fas fa-exclamation-triangle d-block mb-2" style="font-size: 3rem;"></i>
+                            SOS
+                        </button>
+                    </div>
+                    
+                    <!-- Detailed Report Tab -->
+                    <div class="tab-pane fade" id="detailed-report" role="tabpanel">
+                        <p class="text-muted">Fill out this form if you have specific details about the emergency area and situation.</p>
+                        <form id="detailedForm" onsubmit="event.preventDefault(); triggerEmergency(true);">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Emergency Type</label>
+                                <select class="form-select" id="incidentType" required>
+                                    <option value="" disabled selected>Select Incident Type...</option>
+                                    <option value="Ambulance / Medical">Ambulance / Medical</option>
+                                    <option value="Fire Response">Fire Response</option>
+                                    <option value="Police / Security">Police / Security</option>
+                                    <option value="Accident">Accident</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Area / Address</label>
+                                <input type="text" class="form-control" id="incidentArea" placeholder="e.g., Downtown Main St intersection" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Detailed Description</label>
+                                <textarea class="form-control" id="incidentDescription" rows="3" placeholder="Describe the situation..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 fw-bold" id="detailedSubmitBtn"><i class="fas fa-paper-plane me-2"></i> Dispatch Emergency Unit</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h5 class="fw-bold text-secondary">Live Dispatch Log</h5>
+                    <div class="status-log" id="statusLog">
+                        <div class="log-entry text-success">System Online. Waiting for dispatch trigger...</div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Right Panel: Live Map -->
+        <div class="col-lg-7">
+            <div id="map"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+    // Initialize Map
+    let map = L.map('map').setView([0, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let userMarker = null;
+    let unitMarker = null;
+    
+    // Custom Icons
+    const userIcon = L.icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34]
+    });
+
+    const ambulanceIcon = L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/3203/3203071.png', // Public domain ambulance icon
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+        popupAnchor: [0, -20]
+    });
+    
+    const policeIcon = L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/2554/2554978.png', // Police icon
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+        popupAnchor: [0, -20]
+    });
+    
+    const fireIcon = L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/1039/1039755.png', // Fire truck icon
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+        popupAnchor: [0, -20]
+    });
+
+    function addLog(msg, colorClass='text-dark') {
+        const logBox = document.getElementById('statusLog');
+        const time = new Date().toLocaleTimeString();
+        logBox.innerHTML = `<div class="log-entry ${colorClass}"><span class="log-time">[${time}]</span> ${msg}</div>` + logBox.innerHTML;
+    }
+
+    function triggerEmergency(isDetailed) {
+        addLog("Initiating location tracking...", "text-primary");
+        
+        // Disable buttons
+        if(!isDetailed) {
+            const btn = document.getElementById('mainSosBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin d-block mb-2" style="font-size: 3rem;"></i> LOCATING...';
+            btn.disabled = true;
+        } else {
+            const btn = document.getElementById('detailedSubmitBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> LOCATING...';
+            btn.disabled = true;
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    addLog("Location acquired. Sending alert to server...", "text-primary");
+                    
+                    // Show on map
+                    map.setView([lat, lng], 13);
+                    if (userMarker) map.removeLayer(userMarker);
+                    userMarker = L.marker([lat, lng], {icon: userIcon}).addTo(map)
+                        .bindPopup("<b>Emergency Location</b>").openPopup();
+
+                    let apiEndpoint = '/alert';
+                    let payload = { lat: lat, lng: lng };
+                    let selectedIcon = ambulanceIcon;
+                    let unitName = "Ambulance";
+                    
+                    if(isDetailed) {
+                        apiEndpoint = '/submit_detailed_alert';
+                        payload.incident_type = document.getElementById('incidentType').value;
+                        payload.area = document.getElementById('incidentArea').value;
+                        payload.description = document.getElementById('incidentDescription').value;
+                        
+                        if(payload.incident_type.includes("Police")) {
+                            selectedIcon = policeIcon;
+                            unitName = "Police Unit";
+                        } else if(payload.incident_type.includes("Fire")) {
+                            selectedIcon = fireIcon;
+                            unitName = "Fire Engine";
+                        }
+                    }
+
+                    // Send Request
+                    fetch(apiEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.status === 'success' || data.status === 'warning') {
+                            addLog(`Alert broadcasted successfully. Dispatching nearest ${unitName}...`, "text-success fw-bold");
+                            startDispatchSimulation(lat, lng, selectedIcon, unitName);
+                        } else {
+                            addLog("Error broadcasting alert: " + data.message, "text-danger fw-bold");
+                        }
+                    })
+                    .catch(error => {
+                        addLog("Connection error with dispatch server.", "text-danger fw-bold");
+                    })
+                    .finally(() => {
+                        resetButtons();
+                    });
+                },
+                function(error) {
+                    addLog("GPS Access Denied. Cannot dispatch unit without coordinates.", "text-danger fw-bold");
+                    resetButtons();
+                }
+            );
+        } else {
+            addLog("Geolocation is not supported by your browser.", "text-danger fw-bold");
+            resetButtons();
+        }
+    }
+
+    function resetButtons() {
+        document.getElementById('mainSosBtn').innerHTML = '<i class="fas fa-exclamation-triangle d-block mb-2" style="font-size: 3rem;"></i> SOS';
+        document.getElementById('mainSosBtn').disabled = false;
+        
+        document.getElementById('detailedSubmitBtn').innerHTML = '<i class="fas fa-paper-plane me-2"></i> Dispatch Emergency Unit';
+        document.getElementById('detailedSubmitBtn').disabled = false;
+    }
+
+    function startDispatchSimulation(targetLat, targetLng, icon, unitName) {
+        // Spawn unit slightly far away (approx 2 miles)
+        const startLat = targetLat + (Math.random() > 0.5 ? 0.02 : -0.02);
+        const startLng = targetLng + (Math.random() > 0.5 ? 0.02 : -0.02);
+        
+        if (unitMarker) map.removeLayer(unitMarker);
+        
+        unitMarker = L.marker([startLat, startLng], {icon: icon}).addTo(map)
+            .bindPopup(`<b>${unitName} Dispatched!</b><br>En route to location.`).openPopup();
+            
+        // Fit map bounds to show both markers
+        const bounds = L.latLngBounds([targetLat, targetLng], [startLat, startLng]);
+        map.fitBounds(bounds, {padding: [50, 50]});
+
+        addLog(`${unitName} is responding. ETA: 10 seconds (Simulated).`, "text-primary fw-bold");
+
+        // Animate the marker moving towards the target
+        let steps = 100;
+        let currentStep = 0;
+        let latStep = (targetLat - startLat) / steps;
+        let lngStep = (targetLng - startLng) / steps;
+
+        let interval = setInterval(() => {
+            currentStep++;
+            let newLat = startLat + (latStep * currentStep);
+            let newLng = startLng + (lngStep * currentStep);
+            
+            unitMarker.setLatLng([newLat, newLng]);
+
+            if (currentStep >= steps) {
+                clearInterval(interval);
+                unitMarker.setLatLng([targetLat, targetLng]);
+                unitMarker.bindPopup(`<b>${unitName} Arrived!</b>`).openPopup();
+                addLog(`🚨 ${unitName} has arrived at the emergency scene!`, "text-danger fw-bold");
+            } else if (currentStep === 50) {
+                addLog(`${unitName} is halfway there.`, "text-info");
+            }
+        }, 100); // 100ms * 100 steps = 10 seconds
+    }
+</script>
+{% endblock %}

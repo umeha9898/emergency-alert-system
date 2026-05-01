@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.admin-login-section {
+    height: calc(100vh - 76px - 64px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #2c3e50;
+}
+.admin-card {
+    background-color: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    width: 100%;
+    max-width: 400px;
+    border-top: 5px solid var(--accent-red);
+}
+.admin-card h3 {
+    color: #2c3e50;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 30px;
+}
+.btn-admin {
+    background-color: #e74c3c;
+    border: none;
+    padding: 12px;
+    font-weight: bold;
+    width: 100%;
+}
+.btn-admin:hover {
+    background-color: #c0392b;
+}
+{% endblock %}
+
+{% block content %}
+<div class="admin-login-section">
+    <div class="admin-card">
+        <h3><i class="fas fa-user-shield me-2 text-danger"></i> Admin Portal</h3>
+        <form action="/admin/login" method="POST">
+            <div class="mb-3">
+                <label for="username" class="form-label">Admin Username</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label">Admin Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-admin">Login to Command Center</button>
+        </form>
+        <div class="text-center mt-3">
+            <a href="/" class="text-muted text-decoration-none small"><i class="fas fa-arrow-left"></i> Back to Public Site</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

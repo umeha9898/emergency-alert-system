@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+.landing-section {
+    height: calc(100vh - 76px - 64px); /* subtract navbar and footer approx height */
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-image: linear-gradient(rgba(0, 51, 102, 0.8), rgba(0, 0, 0, 0.9)), url("{{ url_for('static', filename='images/hero_bg.png') }}");
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-align: center;
+    margin: -1rem 0; /* offset container padding if any */
+}
+.landing-title {
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.landing-subtitle {
+    font-size: 2rem;
+    margin-bottom: 50px;
+    color: #eee;
+}
+.landing-buttons .btn {
+    font-size: 1.2rem;
+    padding: 15px 40px;
+    border-radius: 50px;
+    margin: 10px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+.btn-login {
+    background-color: var(--primary-blue);
+    color: white;
+    border: 2px solid white;
+}
+.btn-login:hover {
+    background-color: white;
+    color: var(--primary-blue);
+}
+.btn-register {
+    background-color: var(--accent-red);
+    color: white;
+    border: 2px solid var(--accent-red);
+}
+.btn-register:hover {
+    background-color: #b71c1c;
+    color: white;
+    border-color: #b71c1c;
+}
+{% endblock %}
+
+{% block content %}
+<div class="landing-section">
+    <div class="container">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" width="120" height="120" class="mb-4 rounded-circle bg-white p-2 shadow">
+        <h1 class="landing-title">Healthcare Automation</h1>
+        <h2 class="landing-subtitle">Emergency Alert System</h2>
+        
+        <div class="landing-buttons mt-4">
+            <a href="/login" class="btn btn-login"><i class="fas fa-sign-in-alt me-2"></i> Login</a>
+            <a href="/login" class="btn btn-register"><i class="fas fa-user-plus me-2"></i> Register</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
